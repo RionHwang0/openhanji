@@ -10,7 +10,9 @@ from __future__ import annotations
 import posixpath
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
+from logging import Logger
 
+from openhanji.exceptions import CorruptedFileError
 from openhanji.models.document import ParagraphStyle
 
 
@@ -67,6 +69,28 @@ def _resolve_part(base_path: str, href: str) -> str:
     return posixpath.normpath(posixpath.join(posixpath.dirname(base_path), href))
 
 
+def _parse_int(
+    value: str | None,
+    *,
+    default: int,
+    field: str,
+    strict: bool,
+    logger: Logger,
+) -> int:
+    if value is None or value == "":
+        return default
+    try:
+        return int(value)
+    except ValueError as exc:
+        if strict:
+            message = f"Invalid numeric value for {field}: {value}"
+            raise CorruptedFileError(message) from exc
+        logger.warning(
+            "Invalid numeric value for %s: %s; using %s", field, value, default
+        )
+        return default
+
+
 _HEADING_STYLES = {
     "1": ParagraphStyle.HEADING1,
     "2": ParagraphStyle.HEADING2,
@@ -97,6 +121,29 @@ _BODY_FONT_FACES = frozenset(
 )
 
 _SPACE_TAGS = frozenset({"tab", "nbSpace", "fwSpace"})
+
+
+def _t_text(t: ET.Element) -> str:
+    """Return the full text of an <hp:t> element.
+
+    Hancom Office writes soft line breaks (Shift+Enter) and tabs *inside*
+    <hp:t> as mixed content, e.g. ``<hp:t>first<hp:lineBreak/>second</hp:t>``.
+    The text after each inline element is that element's tail, so reading only
+    ``t.text`` drops everything after the first one. Line breaks become "\n"
+    and space-like elements become " ", matching how they are handled when
+    they appear outside <hp:t>; other inline markers are skipped but their
+    tails are kept.
+    """
+    parts = [t.text or ""]
+    for child in t:
+        tag = _strip_ns(child.tag)
+        if tag == "lineBreak":
+            parts.append("\n")
+        elif tag in _SPACE_TAGS:
+            parts.append(" ")
+        parts.append(child.tail or "")
+    return "".join(parts)
+
 
 _SKIP_TAGS = frozenset(
     {

@@ -1,30 +1,30 @@
 # openhanji
 
-**Open-source Python parser for Hancom Office HWPX documents.**
+[![PyPI version](https://badge.fury.io/py/openhanji.svg)](https://badge.fury.io/py/openhanji)
+[![Python Version](https://img.shields.io/pypi/pyversions/openhanji.svg)](https://pypi.org/project/openhanji/)
+[![Tests](https://github.com/sxa-lab/openhanji/actions/workflows/ci.yml/badge.svg)](https://github.com/sxa-lab/openhanji/actions/workflows/ci.yml)
+[![Downloads](https://static.pepy.tech/badge/openhanji)](https://pepy.tech/projects/openhanji?timeRange=threeMonths&category=version&includeCIDownloads=true&granularity=weekly&viewType=line&versions=Total%2C0)
+[![ReadTheDocs](https://img.shields.io/readthedocs/openhanji?label=ReadTheDocs)](https://openhanji.readthedocs.io/)
+
+**The best open-source Python parser for Hancom Office HWPX documents.**
 
 `openhanji` reads `.hwpx` files into a typed `Document` object and emits
-JSON, Markdown, or plain text. Built for AI / NLP / RAG pipelines that
-need to consume HWPX files without depending on Hancom's proprietary
-stack.
+JSON, Markdown, or plain text. It is useful when Python systems need to
+consume HWPX files without depending on Hancom's proprietary stack.
 
 ## Highlights
 
-- **HWPX-native.** Parses the OWPML XML inside the HWPX zip directly; no
-  conversion to PDF or DOCX in the pipeline.
-- **Typed document model.** `Document`, `Paragraph`, `Run`, `Table`, `Cell`,
-  `ImageRef`, `Metadata` — plain dataclasses, fully type-checked under
-  `mypy --strict`.
+- **Direct HWPX parsing.** Parses the OWPML XML inside the HWPX zip; no
+  PDF or DOCX conversion step.
+- **No Hancom Office dependency.** Read HWPX files on servers, pipelines,
+  and developer machines without installing Hancom Office.
 - **Three output formats.** `openhanji.converters.json.to_json()`
-  (full fidelity), `to_markdown()` (GFM + HTML fallback for complex
+  (structured data), `to_markdown()` (GFM + HTML fallback for complex
   tables), `to_text()` (recursive plain-text extraction).
-- **Never crashes on unknown content.** Unknown XML is skipped and
-  logged at `WARNING`. Pass `strict=True` to escalate to exceptions.
-- **Format-native.** Hangul font faces are resolved from `header.xml` and
-  preserved in the run-level output. Heading detection handles both
-  structural (`outlineLevel`) and display-font heuristics.
-- **Fast by default.** Image binaries are skipped unless
-  `with_images=True`, so the common extraction path only reads XML and
-  metadata parts.
+- **Python API and CLI.** Use `openhanji.open()` in applications, or
+  `openhanji extract` for one-off files and directory batches.
+- **Search and RAG workflows.** Extract text, tables, metadata, headings,
+  and image references for indexing, retrieval, and backend previews.
 
 ## Install
 
