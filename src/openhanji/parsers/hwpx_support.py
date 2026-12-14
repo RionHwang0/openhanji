@@ -179,6 +179,7 @@ _SKIP_TAGS = frozenset(
 _INLINE_OBJECT_TAGS = frozenset({"tbl", "pic", "img", "image"})
 _TEXT_BOX_TAGS = frozenset({"gso", "drawText"})
 
-# Tags whose text content is extracted with a label prefix.
-_NOTE_TAGS = frozenset({"footnote", "endnote"})
+# Tags whose text content is extracted with a label prefix. OWPML writes the notes as
+# <hp:ctrl><hp:footNote>/<hp:endNote>; the label is always the lower-case form.
+_NOTE_TAGS = frozenset({"footnote", "endnote", "footNote", "endNote"})
 _EQUATION_TAGS = frozenset({"equation", "equationObject", "ole"})
