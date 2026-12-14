@@ -322,10 +322,14 @@ class HwpxParser(BaseParser):
             )
             text_parts.append(text)
 
-        def _handle_ctrl(ctrl_elem: ET.Element) -> None:
+        def _handle_ctrl(ctrl_elem: ET.Element, fmt: CharShape | None = None) -> None:
             for child in ctrl_elem:
                 ctag = _strip_ns(child.tag)
-                if ctag == "fieldBegin" and child.get("type") == "HYPERLINK":
+                if ctag in _NOTE_TAGS:
+                    text = self._extract_control_text(child, char_shapes, fmt)
+                    if text:
+                        append_text(f"[{ctag.lower()}: {text}]", fmt)
+                elif ctag == "fieldBegin" and child.get("type") == "HYPERLINK":
                     url = _extract_hyperlink_url(child)
                     if url:
                         active_hrefs[child.get("id", "")] = url
@@ -363,11 +367,11 @@ class HwpxParser(BaseParser):
                 elif tag in _NOTE_TAGS:
                     text = self._extract_control_text(child, char_shapes, fmt)
                     if text:
-                        append_text(f"[{tag}: {text}]", fmt)
+                        append_text(f"[{tag.lower()}: {text}]", fmt)
                 elif tag in _EQUATION_TAGS:
                     append_text(self._equation_placeholder(child), fmt)
                 elif tag == "ctrl":
-                    _handle_ctrl(child)
+                    _handle_ctrl(child, fmt)
                 elif tag == "tbl":
                     flush_paragraph()
                     table = self._parse_table(child, 0, bindata, header_index)
@@ -455,7 +459,7 @@ class HwpxParser(BaseParser):
                 self._collect_text(child, note_parts, [], char_shapes)
                 text = "".join(note_parts).strip()
                 if text:
-                    note = f"[{tag}: {text}]"
+                    note = f"[{tag.lower()}: {text}]"
                     runs.append(Run(text=note))
                     text_parts.append(note)
             elif tag in _EQUATION_TAGS:

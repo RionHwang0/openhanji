@@ -407,6 +407,30 @@ class TestErrorHandling:
         assert "[endnote:" in doc.paragraphs[0].text
         assert "미주 내용" in doc.paragraphs[0].text
 
+    def test_owpml_footnote_and_endnote_in_ctrl_inlined(self, tmp_path):
+        # Hangul writes notes as <hp:ctrl><hp:footNote>/<hp:endNote> with a subList.
+        def note(tag: str, text: str) -> str:
+            return (
+                f'<hp:ctrl><hp:{tag} number="1" instId="1"><hp:subList>'
+                f"<hp:p><hp:run><hp:t>{text}</hp:t></hp:run></hp:p>"
+                f"</hp:subList></hp:{tag}></hp:ctrl>"
+            )
+
+        section_xml = sec(
+            "<hp:p><hp:run><hp:t>본문</hp:t>"
+            + note("footNote", "각주 내용")
+            + "<hp:t> 다음</hp:t>"
+            + note("endNote", "미주 내용")
+            + "</hp:run></hp:p>"
+            "<hp:p><hp:run><hp:tbl><hp:tr><hp:tc><hp:subList><hp:p><hp:run>"
+            "<hp:t>셀</hp:t>" + note("footNote", "셀 각주") + "</hp:run></hp:p>"
+            "</hp:subList></hp:tc></hp:tr></hp:tbl></hp:run></hp:p>"
+        )
+        doc = openhanji.open(make_hwpx(tmp_path, "owpml-notes.hwpx", section_xml))
+        expected = "본문[footnote: 각주 내용] 다음[endnote: 미주 내용]"
+        assert doc.paragraphs[0].text == expected
+        assert "셀[footnote: 셀 각주]" in doc.to_markdown()
+
     def test_equation_placeholder_extracted(self, tmp_path):
         section_xml = sec(
             "<hp:p><hp:run><hp:t>수식: </hp:t>"
